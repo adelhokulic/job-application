@@ -7,13 +7,23 @@ import ProgressBar from "./components/ProgressBar";
 import StepReview from "./components/StepReview";
 import SuccessMessage from "./components/SuccessMessage";
 import { useEffect, useState } from "react";
-import { Button, Card, Container, Form } from "react-bootstrap";
+import { Alert, Button, Card, Container, Form } from "react-bootstrap";
 
 const stepFields = {
 	1: ["fullName", "email", "phone", "city", "linkedin"],
 	2: ["jobs"],
 	3: ["skills", "yearsOfExperience", "expectedSalary", "coverLetter", "cvFile"],
 };
+const dataKeys = [
+	"fullName",
+	"email",
+	"phone",
+	"city",
+	"linkedin",
+	"yearsOfExperience",
+	"expectedSalary",
+	"coverLetter",
+];
 const loadDataFromLocalStorage = () => {
 	try {
 		return JSON.parse(localStorage.getItem("jobApplication")) || {};
@@ -28,7 +38,7 @@ function App() {
 		register,
 		handleSubmit,
 		control,
-		formState: { errors },
+		formState: { errors, isSubmitting },
 		trigger,
 		getValues,
 		reset,
@@ -41,6 +51,7 @@ function App() {
 	const [step, setStep] = useState(1);
 	const { fields, append, remove } = useFieldArray({ control, name: "jobs" });
 	const [submitedName, setSubmitedName] = useState("");
+	const [errorMessage, setErrorMessage] = useState("");
 
 	const nextStep = async () => {
 		const isValid = await trigger(stepFields[step]);
@@ -49,11 +60,30 @@ function App() {
 	const updateStep = (newStep) => {
 		setStep(newStep);
 	};
-	const onSubmit = (data) => {
-		setSubmitedName(data.fullName);
-		reset({});
-		localStorage.removeItem("jobApplication");
-		setStep(1);
+	const onSubmit = async (data) => {
+		setErrorMessage("");
+		const formData = new FormData();
+		dataKeys.forEach((name) => formData.append(name, data[name]));
+		formData.append("skills", JSON.stringify(data.skills));
+		formData.append("jobs", JSON.stringify(data.jobs || []));
+		formData.append("cv", data.cvFile[0]);
+
+		try {
+			const response = await fetch("https://httpbin.org/post", {
+				method: "POST",
+				body: formData,
+			});
+			if (!response.ok) {
+				throw new Error("Response not valid");
+			}
+			setSubmitedName(data.fullName);
+			reset({});
+			localStorage.removeItem("jobApplication");
+			setStep(1);
+		} catch (error) {
+			setErrorMessage("Something went wrong. Please try again.");
+			console.log(error);
+		}
 	};
 	useEffect(() => {
 		const saveDataToLocalStorage = watch((values) => {
@@ -114,6 +144,9 @@ function App() {
 											<StepReview data={getValues()} updateStep={updateStep} />
 										)}
 									</div>
+									{errorMessage && (
+										<Alert variant="danger">{errorMessage}</Alert>
+									)}
 
 									<div className="form-actions">
 										{step !== 1 && (
@@ -136,8 +169,12 @@ function App() {
 											</Button>
 										)}
 										{step === 4 && (
-											<Button type="submit" variant="primary">
-												Submit application
+											<Button
+												disabled={isSubmitting}
+												type="submit"
+												variant="primary"
+											>
+												{isSubmitting ? "Submitting..." : "Submit application"}
 											</Button>
 										)}
 									</div>
