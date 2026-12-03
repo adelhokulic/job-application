@@ -1,6 +1,6 @@
 # Job Application Form
 
-A multi-step job application form built with **React**, **React Hook Form** and **React-Bootstrap**. The form checks every field, keeps unfinished applications in the browser, shows a review page, and sends the application with the CV file to a test API.
+A multi-step job application form built with **React**, **React Hook Form**, **Zod** and **React-Bootstrap**. The form checks every field, keeps unfinished applications in the browser, shows a review page, and sends the application with the CV file to a test API.
 
 **Live demo:** [job-application-phi-lilac.vercel.app](https://job-application-phi-lilac.vercel.app)
 
@@ -8,6 +8,7 @@ The visual style (colors, spacing, rounded corners) matches my [CV portfolio](ht
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-7-EC5990?logo=reacthookform&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-4-3E67B1?logo=zod&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)
 ![React-Bootstrap](https://img.shields.io/badge/React--Bootstrap-2-7952B3?logo=bootstrap&logoColor=white)
 ![CSS](https://img.shields.io/badge/CSS-Mobile_first-1572B6?logo=css3&logoColor=white)
@@ -72,6 +73,7 @@ To see it in action, open DevTools → **Network**, submit the form and select t
 
 - **React 19**: function components and hooks (`useState`, `useEffect`)
 - **React Hook Form**: `useForm`, `useFieldArray`, `trigger`, `watch`, `reset`, `isSubmitting`
+- **Zod + @hookform/resolvers**: validation schemas connected to the form with `zodResolver`
 - **React-Bootstrap / Bootstrap 5.3**: `Card`, `Form`, `InputGroup`, `Row`/`Col`, `ProgressBar`, `Alert`, `Badge`, `Button`
 - **Fetch API + FormData**: sending form data and a file in one request
 - **CSS**: Bootstrap CSS variables set to the portfolio color palette, plus custom styles for the step indicator, skills, upload area and animations
@@ -94,11 +96,19 @@ src/
 │   ├── StepReview.js       # Step 4 (summary, total experience, experience check)
 │   └── SuccessMessage.js   # Message shown after submit
 └── validators/
-    ├── formValidator.js    # One set of validation rules per field
-    └── helpers.js          # Shared helpers (trim, no digits, numbers, word count, dates)
+    ├── zodValidators.js    # Zod schema for each step, combined into one form schema
+    └── helpers.js          # Word count, shared by the schema and the live counter
 ```
 
-Validation rules live outside the components. Each field gets its own validator in `formValidator.js`, and shared logic sits in `helpers.js`, so components only handle markup.
+All validation rules live in one place, `zodValidators.js`, instead of inside the components:
+
+- Each step has its own schema (`personalValidator`, `experienceValidator`, `skillsValidator`), and they are combined into `applicationValidator` with `.shape`.
+- The combined schema is passed to `useForm` through `zodResolver`, so `register` only connects inputs and holds no rules.
+- `trigger(stepFields[step])` still validates only the fields of the current step.
+- Cross-field rules, like "To" after "From", use `.refine` on the job object with a `path`, so the error appears under the right input.
+- Repeated rules are small functions that return a schema (`textField`, `numberField`).
+
+The schemas are plain JavaScript objects, so they can be tested with `safeParse` without rendering React.
 
 React Hook Form and React-Bootstrap work together through `register`: its result is spread onto `Form.Control`, and the `isInvalid` prop shows the error state.
 
@@ -106,7 +116,7 @@ React Hook Form and React-Bootstrap work together through `register`: its result
 
 ## Getting Started
 
-**Requirements:** Node.js 18 or newer and npm.
+**Requirements:** Node.js 18 or newer and npm. The project includes an `.npmrc` with `legacy-peer-deps=true`, because Create React App's optional TypeScript peer dependency conflicts with newer packages.
 
 ```bash
 git clone https://github.com/adelhokulic/job-application.git
@@ -128,7 +138,8 @@ npm run build
 ## What I Practiced
 
 - Building a multi-step form where each step is validated separately
-- Writing reusable validation rules instead of repeating them in every field
+- Writing validation as Zod schemas per step and connecting them to React Hook Form with `zodResolver`
+- Cross-field validation with `.refine` and `path`, and combining schemas with `.shape`
 - Managing a dynamic list of fields with `useFieldArray`
 - Validating file uploads by type and size
 - Saving form data in `localStorage` and restoring it on page load
