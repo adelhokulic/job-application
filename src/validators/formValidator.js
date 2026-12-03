@@ -61,6 +61,12 @@ export const positionValidator = {
 
 export const dateFromValidator = {
 	required: "Date from is required",
+	validate: (value) => {
+		return (
+			new Date().toISOString().slice(0, 10) >= value ||
+			"Start date cannot be in the future"
+		);
+	},
 };
 
 export const dateToValidator = (index) => ({
