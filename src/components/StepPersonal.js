@@ -1,11 +1,4 @@
 import { Col, Form, Row } from "react-bootstrap";
-import {
-	cityValidator,
-	emailValidator,
-	fullNameValidator,
-	linkedinValidator,
-	phoneValidator,
-} from "../validators/formValidator";
 
 function StepPersonal({ register, errors }) {
 	return (
@@ -21,7 +14,7 @@ function StepPersonal({ register, errors }) {
 							type="text"
 							placeholder="e.g. John Smith"
 							isInvalid={!!errors.fullName}
-							{...register("fullName", fullNameValidator)}
+							{...register("fullName")}
 						/>
 						{errors.fullName && (
 							<Form.Control.Feedback type="invalid">
@@ -38,7 +31,7 @@ function StepPersonal({ register, errors }) {
 							type="email"
 							placeholder="name@example.com"
 							isInvalid={!!errors.email}
-							{...register("email", emailValidator)}
+							{...register("email")}
 						/>
 						{errors.email && (
 							<Form.Control.Feedback type="invalid">
@@ -55,7 +48,7 @@ function StepPersonal({ register, errors }) {
 							type="tel"
 							placeholder="+387 61 234 567"
 							isInvalid={!!errors.phone}
-							{...register("phone", phoneValidator)}
+							{...register("phone")}
 						/>
 						{errors.phone && (
 							<Form.Control.Feedback type="invalid">
@@ -72,7 +65,7 @@ function StepPersonal({ register, errors }) {
 							type="text"
 							placeholder="e.g. Sarajevo"
 							isInvalid={!!errors.city}
-							{...register("city", cityValidator)}
+							{...register("city")}
 						/>
 						{errors.city && (
 							<Form.Control.Feedback type="invalid">
@@ -91,7 +84,7 @@ function StepPersonal({ register, errors }) {
 							type="url"
 							placeholder="https://www.linkedin.com/in/..."
 							isInvalid={!!errors.linkedin}
-							{...register("linkedin", linkedinValidator)}
+							{...register("linkedin")}
 						/>
 						{errors.linkedin && (
 							<Form.Control.Feedback type="invalid">

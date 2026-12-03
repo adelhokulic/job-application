@@ -8,6 +8,8 @@ import StepReview from "./components/StepReview";
 import SuccessMessage from "./components/SuccessMessage";
 import { useEffect, useState } from "react";
 import { Alert, Button, Card, Container, Form } from "react-bootstrap";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { applicationValidator } from "./validators/zodValidators";
 
 const stepFields = {
 	1: ["fullName", "email", "phone", "city", "linkedin"],
@@ -46,6 +48,7 @@ function App() {
 	} = useForm({
 		mode: "onBlur",
 		defaultValues: localStorageData,
+		resolver: zodResolver(applicationValidator),
 	});
 
 	const [step, setStep] = useState(1);

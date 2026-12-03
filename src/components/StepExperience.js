@@ -1,16 +1,12 @@
 import { Button, Card, Col, Form, Row } from "react-bootstrap";
-import {
-	companyValidator,
-	dateFromValidator,
-	dateToValidator,
-	positionValidator,
-} from "../validators/formValidator";
 
 function StepExperience({ register, errors, fields, append, remove }) {
 	return (
 		<fieldset className="step">
 			<legend className="step-title">Work Experience</legend>
-			<p className="step-desc">Add your previous jobs, starting with the latest.</p>
+			<p className="step-desc">
+				Add your previous jobs, starting with the latest.
+			</p>
 
 			{fields.length === 0 && <p className="empty-state">No jobs added yet.</p>}
 
@@ -42,7 +38,7 @@ function StepExperience({ register, errors, fields, append, remove }) {
 											type="text"
 											placeholder="e.g. Acme Inc."
 											isInvalid={!!errors.jobs?.[index]?.company}
-											{...register(`jobs.${index}.company`, companyValidator)}
+											{...register(`jobs.${index}.company`)}
 										/>
 										{errors.jobs?.[index]?.company && (
 											<Form.Control.Feedback type="invalid">
@@ -59,7 +55,7 @@ function StepExperience({ register, errors, fields, append, remove }) {
 											type="text"
 											placeholder="e.g. Frontend Intern"
 											isInvalid={!!errors.jobs?.[index]?.position}
-											{...register(`jobs.${index}.position`, positionValidator)}
+											{...register(`jobs.${index}.position`)}
 										/>
 										{errors.jobs?.[index]?.position && (
 											<Form.Control.Feedback type="invalid">
@@ -75,7 +71,7 @@ function StepExperience({ register, errors, fields, append, remove }) {
 										<Form.Control
 											type="date"
 											isInvalid={!!errors.jobs?.[index]?.dateFrom}
-											{...register(`jobs.${index}.dateFrom`, dateFromValidator)}
+											{...register(`jobs.${index}.dateFrom`)}
 										/>
 										{errors.jobs?.[index]?.dateFrom && (
 											<Form.Control.Feedback type="invalid">
@@ -93,9 +89,11 @@ function StepExperience({ register, errors, fields, append, remove }) {
 										<Form.Control
 											type="date"
 											isInvalid={!!errors.jobs?.[index]?.dateTo}
-											{...register(`jobs.${index}.dateTo`, dateToValidator(index))}
+											{...register(`jobs.${index}.dateTo`)}
 										/>
-										<Form.Text>Leave empty if this is your current job.</Form.Text>
+										<Form.Text>
+											Leave empty if this is your current job.
+										</Form.Text>
 										{errors.jobs?.[index]?.dateTo && (
 											<Form.Control.Feedback type="invalid">
 												{errors.jobs[index].dateTo?.message}

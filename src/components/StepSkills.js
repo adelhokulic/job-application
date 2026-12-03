@@ -5,13 +5,6 @@ import {
 	InputGroup,
 	Row,
 } from "react-bootstrap";
-import {
-	coverLetterValidator,
-	cvFileValidator,
-	expectedSalaryValidator,
-	skillsValidator,
-	yearsOfExperienceValidator,
-} from "../validators/formValidator";
 import { countWords } from "../validators/helpers";
 
 const skills = [
@@ -35,7 +28,9 @@ function StepSkills({ register, errors, watch }) {
 	return (
 		<fieldset className="step">
 			<legend className="step-title">Skills & Expectations</legend>
-			<p className="step-desc">Tell us what you work with and what you expect.</p>
+			<p className="step-desc">
+				Tell us what you work with and what you expect.
+			</p>
 
 			<div className="mb-4">
 				<span className="form-label d-block">
@@ -49,7 +44,7 @@ function StepSkills({ register, errors, watch }) {
 									type="checkbox"
 									value={skill}
 									isInvalid={!!errors.skills}
-									{...register("skills", skillsValidator)}
+									{...register("skills")}
 								/>
 								<span>{skill}</span>
 							</label>
@@ -57,7 +52,9 @@ function StepSkills({ register, errors, watch }) {
 					})}
 				</div>
 				{errors.skills && (
-					<div className="invalid-feedback d-block">{errors.skills.message}</div>
+					<div className="invalid-feedback d-block">
+						{errors.skills.message}
+					</div>
 				)}
 			</div>
 
@@ -70,7 +67,7 @@ function StepSkills({ register, errors, watch }) {
 							min="0"
 							placeholder="e.g. 2"
 							isInvalid={!!errors.yearsOfExperience}
-							{...register("yearsOfExperience", yearsOfExperienceValidator)}
+							{...register("yearsOfExperience", { valueAsNumber: true })}
 						/>
 						{errors.yearsOfExperience && (
 							<Form.Control.Feedback type="invalid">
@@ -89,7 +86,7 @@ function StepSkills({ register, errors, watch }) {
 								min="0"
 								placeholder="e.g. 1500"
 								isInvalid={!!errors.expectedSalary}
-								{...register("expectedSalary", expectedSalaryValidator)}
+								{...register("expectedSalary", { valueAsNumber: true })}
 							/>
 							<InputGroup.Text>EUR / month</InputGroup.Text>
 							{errors.expectedSalary && (
@@ -109,7 +106,7 @@ function StepSkills({ register, errors, watch }) {
 							rows={6}
 							placeholder="Tell us why you are a good fit for this role..."
 							isInvalid={!!errors.coverLetter}
-							{...register("coverLetter", coverLetterValidator)}
+							{...register("coverLetter")}
 						/>
 						<div className="word-meter">
 							<BsProgressBar
@@ -143,7 +140,7 @@ function StepSkills({ register, errors, watch }) {
 						type="file"
 						accept="application/pdf"
 						className="file-input"
-						{...register("cvFile", cvFileValidator)}
+						{...register("cvFile")}
 					/>
 					<label
 						htmlFor="cv"
@@ -164,7 +161,9 @@ function StepSkills({ register, errors, watch }) {
 						<span className="file-drop-hint">PDF only, up to 2 MB</span>
 					</label>
 					{errors.cvFile && (
-						<div className="invalid-feedback d-block">{errors.cvFile.message}</div>
+						<div className="invalid-feedback d-block">
+							{errors.cvFile.message}
+						</div>
 					)}
 				</Col>
 			</Row>

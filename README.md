@@ -1,6 +1,8 @@
 # Job Application Form
 
-A multi-step job application form built with **React**, **React Hook Form** and **React-Bootstrap**. The form checks every field, keeps unfinished applications in the browser, and ends with a review page before submitting.
+A multi-step job application form built with **React**, **React Hook Form** and **React-Bootstrap**. The form checks every field, keeps unfinished applications in the browser, shows a review page, and sends the application with the CV file to a test API.
+
+**Live demo:** [job-application-phi-lilac.vercel.app](https://job-application-phi-lilac.vercel.app)
 
 The visual style (colors, spacing, rounded corners) matches my [CV portfolio](https://github.com/adelhokulic/cv-portfolio), where this project is featured.
 
@@ -21,7 +23,7 @@ The visual style (colors, spacing, rounded corners) matches my [CV portfolio](ht
 | **1. Personal Information** | Full name, email, phone, city, LinkedIn (optional) |
 | **2. Work Experience** | List of previous jobs: add or remove as many as needed |
 | **3. Skills & Expectations** | Skills, years of experience, expected salary, cover letter, CV upload |
-| **4. Review** | Summary of all data with an **Edit** button for each section |
+| **4. Review** | Summary of all data with an **Edit** button for each section, then submit |
 
 ### Validation
 
@@ -36,17 +38,29 @@ The visual style (colors, spacing, rounded corners) matches my [CV portfolio](ht
 | Email | Required, valid email format |
 | Phone | Digits only, must start with `+381`, `+387` or `+385` |
 | LinkedIn | Optional, must start with `https://www.linkedin.com/` |
-| Job dates | "From" is required. "To" must come after "From" and can stay empty for a current job |
+| Job dates | "From" is required and can't be in the future. "To" must come after "From" and can stay empty for a current job |
 | Skills | At least 3 selected |
 | Years of experience, Salary | Required numbers, can't be negative |
 | Cover letter | At least 50 words, with a live word counter |
 | CV | PDF only, max 2 MB |
 
+### Submitting
+
+On submit, the data is packed into `FormData` and sent with `fetch` to [httpbin.org](https://httpbin.org), a public test API that returns what it receives.
+
+- Text fields are sent as plain values, `skills` and `jobs` as JSON strings, and the CV as a real PDF file.
+- While the request is running, the submit button is disabled and shows "Submitting...".
+- If the request fails (server error or no internet), an error message appears and all data stays in the form, so the user can try again.
+- Only after a successful response is the form reset and the saved draft removed.
+
+To see it in action, open DevTools → **Network**, submit the form and select the `post` request: **Payload** shows what was sent, **Response** shows what the server received.
+
 ### Extras
 
-- **Saved progress:** the form is saved to `localStorage` on every change, so a page refresh doesn't lose any data.
+- **Saved progress:** the form is saved to `localStorage` on every change, so a page refresh doesn't lose any data. Broken or outdated saved data is caught with `try/catch`, so the form starts empty instead of crashing.
 - **Step indicator:** numbered steps joined by a progress bar. Completed steps get a check mark, and the current step is highlighted.
-- **Total experience:** calculated on the review page from the job dates. A job without an end date counts up to today.
+- **Total experience:** calculated on the review page from the job dates. Overlapping jobs are merged first, so the same time is never counted twice. A job without an end date counts up to today.
+- **Experience check:** if the entered "Years of experience" differs from the job history by more than a year, the review page shows a warning.
 - **Word meter:** a small bar under the cover letter fills up and turns green at 50 words.
 - **CV upload area:** a custom drop zone that shows the selected file name and turns red on error.
 - **Smooth transitions:** each step fades in, and buttons and inputs react to hover and focus. Animations are turned off when the user prefers reduced motion.
@@ -57,8 +71,9 @@ The visual style (colors, spacing, rounded corners) matches my [CV portfolio](ht
 ## Tech Stack
 
 - **React 19**: function components and hooks (`useState`, `useEffect`)
-- **React Hook Form**: `useForm`, `useFieldArray`, `trigger`, `watch`, `reset`
-- **React-Bootstrap / Bootstrap 5.3**: `Card`, `Form`, `InputGroup`, `Row`/`Col`, `ProgressBar`, `Badge`, `Button`
+- **React Hook Form**: `useForm`, `useFieldArray`, `trigger`, `watch`, `reset`, `isSubmitting`
+- **React-Bootstrap / Bootstrap 5.3**: `Card`, `Form`, `InputGroup`, `Row`/`Col`, `ProgressBar`, `Alert`, `Badge`, `Button`
+- **Fetch API + FormData**: sending form data and a file in one request
 - **CSS**: Bootstrap CSS variables set to the portfolio color palette, plus custom styles for the step indicator, skills, upload area and animations
 - **Create React App**: project setup and build
 
@@ -69,14 +84,14 @@ The visual style (colors, spacing, rounded corners) matches my [CV portfolio](ht
 ```
 src/
 ├── index.js                # Entry point, imports Bootstrap CSS
-├── App.js                  # Form setup, step navigation, submit, localStorage
+├── App.js                  # Form setup, step navigation, localStorage, submit with FormData
 ├── App.css                 # Theme colors and custom styles
 ├── components/
 │   ├── ProgressBar.js      # Step indicator with Bootstrap ProgressBar
 │   ├── StepPersonal.js     # Step 1
 │   ├── StepExperience.js   # Step 2 (job list with useFieldArray)
 │   ├── StepSkills.js       # Step 3 (word counter, CV upload)
-│   ├── StepReview.js       # Step 4 (summary and total experience)
+│   ├── StepReview.js       # Step 4 (summary, total experience, experience check)
 │   └── SuccessMessage.js   # Message shown after submit
 └── validators/
     ├── formValidator.js    # One set of validation rules per field
@@ -117,7 +132,9 @@ npm run build
 - Managing a dynamic list of fields with `useFieldArray`
 - Validating file uploads by type and size
 - Saving form data in `localStorage` and restoring it on page load
-- Calculating values from form data (total experience) instead of storing them in state
+- Calculating values from form data instead of storing them in state, including merging overlapping date ranges (sort + reduce)
+- Reading `localStorage` safely with `try/catch` and lazy `useState` initialization, so it runs only once
+- Sending a form with a file using `FormData` and `fetch`, with loading and error states
 - Connecting React Hook Form with React-Bootstrap components
 - Theming Bootstrap with CSS variables so the project matches the rest of my portfolio
 
