@@ -14,8 +14,16 @@ const stepFields = {
 	2: ["jobs"],
 	3: ["skills", "yearsOfExperience", "expectedSalary", "coverLetter", "cvFile"],
 };
+const loadDataFromLocalStorage = () => {
+	try {
+		return JSON.parse(localStorage.getItem("jobApplication")) || {};
+	} catch (error) {
+		return {};
+	}
+};
 
 function App() {
+	const [localStorageData] = useState(loadDataFromLocalStorage);
 	const {
 		register,
 		handleSubmit,
@@ -27,7 +35,7 @@ function App() {
 		watch,
 	} = useForm({
 		mode: "onBlur",
-		defaultValues: JSON.parse(localStorage.getItem("jobApplication")) || {},
+		defaultValues: localStorageData,
 	});
 
 	const [step, setStep] = useState(1);
