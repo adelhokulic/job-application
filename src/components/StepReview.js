@@ -1,4 +1,4 @@
-import { Badge, Button } from "react-bootstrap";
+import { Alert, Badge, Button } from "react-bootstrap";
 
 const getPeriods = (jobs) => {
 	return jobs.map((job) => {
@@ -32,6 +32,9 @@ const StepReview = ({ data, updateStep }) => {
 		totalMergedPeriods /
 		(1000 * 60 * 60 * 24 * 365)
 	).toFixed(1);
+
+	const experienceInValidCheck =
+		Math.abs(data.yearsOfExperience - Number(totalWorkingYears)) > 1;
 
 	return (
 		<div className="step">
@@ -103,6 +106,12 @@ const StepReview = ({ data, updateStep }) => {
 					<span>Total experience</span>
 					<strong>{totalWorkingYears} years</strong>
 				</div>
+				{experienceInValidCheck && (
+					<Alert
+						variant="warning"
+						className="mt-3 mb-0"
+					>{`You entered ${data.yearsOfExperience} years of experience, but your job history adds up to ${totalWorkingYears} years.`}</Alert>
+				)}
 			</section>
 
 			<section className="review-section">
