@@ -1,16 +1,37 @@
 import { Badge, Button } from "react-bootstrap";
 
-const workingYears = (job) => {
-	const dateTo = job.dateTo ? new Date(job.dateTo) : Date.now();
-	const dateFrom = new Date(job.dateFrom);
-	const workYears = dateTo - dateFrom;
-	return workYears / (1000 * 60 * 60 * 24 * 365);
+const getPeriods = (jobs) => {
+	return jobs.map((job) => {
+		return {
+			from: new Date(job.dateFrom).getTime(),
+			to: new Date(job.dateTo).getTime() || Date.now(),
+		};
+	});
+};
+const calculatePeriods = (periods) => {
+	const sortedPeriods = [...periods].sort((a, b) => a.from - b.from);
+	return sortedPeriods.reduce((merged, period) => {
+		const lastPeriod = merged[merged.length - 1];
+		if (lastPeriod && period.from <= lastPeriod.to) {
+			lastPeriod.to = Math.max(lastPeriod.to, period.to);
+		} else {
+			merged.push(period);
+		}
+		return merged;
+	}, []);
 };
 
-function StepReview({ data, updateStep }) {
-	const totalWorkingYears =
-		data.jobs?.reduce((sum, job) => sum + workingYears(job), 0).toFixed(1) ||
-		"0.0";
+const StepReview = ({ data, updateStep }) => {
+	const periods = getPeriods(data.jobs || []);
+	const mergePeriods = calculatePeriods(periods);
+	const totalMergedPeriods = mergePeriods.reduce(
+		(total, period) => total + (period.to - period.from),
+		0,
+	);
+	const totalWorkingYears = (
+		totalMergedPeriods /
+		(1000 * 60 * 60 * 24 * 365)
+	).toFixed(1);
 
 	return (
 		<div className="step">
@@ -122,6 +143,6 @@ function StepReview({ data, updateStep }) {
 			</section>
 		</div>
 	);
-}
+};
 
 export default StepReview;
